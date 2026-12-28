@@ -1,4 +1,5 @@
 import { parseRecipeIngredient, type ParsedIngredient } from "@/lib/recipe-ingredient";
+import { decodeEntities, stripSiteName } from "@/lib/recipe-text";
 
 type JsonRecipe = Record<string, unknown>;
 
@@ -23,22 +24,6 @@ function findRecipe(value: unknown, depth = 0): JsonRecipe | null {
     if (match) return match;
   }
   return null;
-}
-
-function decodeEntities(value: string) {
-  const named: Record<string, string> = {
-    amp: "&",
-    apos: "'",
-    gt: ">",
-    lt: "<",
-    nbsp: " ",
-    quot: '"',
-  };
-  return value.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (entity, code: string) => {
-    if (code.startsWith("#x")) return String.fromCodePoint(Number.parseInt(code.slice(2), 16));
-    if (code.startsWith("#")) return String.fromCodePoint(Number.parseInt(code.slice(1), 10));
-    return named[code.toLowerCase()] ?? entity;
-  });
 }
 
 function cleanText(value: unknown): string {
@@ -179,7 +164,8 @@ function ingredientLines(value: unknown): ParsedIngredient[] {
     if (item && typeof item === "object" && !Array.isArray(item)) {
       const object = item as JsonRecipe;
       const name = firstText(object.name ?? object.text ?? object.value);
-      const amount = firstText(object.amount ?? object.quantity);
+      const rawAmount = firstText(object.amount ?? object.quantity);
+      const amount = Number(rawAmount.replace(",", ".")) === 0 ? "" : rawAmount;
       const unit = firstText(object.unit ?? object.unitText);
       if (name && (amount || unit)) {
         if (amount && !unit) {
@@ -267,9 +253,11 @@ export async function POST(request: Request) {
     const ingredients = ingredientLines(recipe.recipeIngredient);
     const instructions = instructionLines(recipe.recipeInstructions);
 
+    const name = firstText(recipe.name) || cleanText(title) || metadata(html, ["og:title"]) || "Importált recept";
+
     return Response.json({
       recipe: {
-        name: firstText(recipe.name) || cleanText(title) || metadata(html, ["og:title"]) || "Importált recept",
+        name: stripSiteName(name, recipeUrl, metadata(html, ["og:site_name"])),
         description: cleanText(recipe.description) || metadata(html, ["og:description", "description"]),
         category: firstText(recipe.recipeCategory) || "Egyéb",
         prepTime: minutes(recipe.totalTime || recipe.cookTime || recipe.prepTime),

@@ -1,6 +1,6 @@
 # ReceptTár
 
-Magyar nyelvű, saját használatú receptgyűjtemény. Receptek felvétele és szerkesztése, keresés, kategóriák, kedvencek, adagok átszámítása, képfeltöltés és receptoldalról importálás.
+Magyar nyelvű, saját használatú receptgyűjtemény. Receptek felvétele, szerkesztése és törlése, keresés, kategóriák, kedvencek, adagok átszámítása, képfeltöltés és receptoldalról importálás.
 
 ![A ReceptTár kezdőoldala egy mintarecepttel](docs/recepttar.jpg)
 
@@ -24,9 +24,15 @@ Az első indítás lassú lehet, akár egy-két perc is. Ha az oldal elsőre hib
 
 A `npm run db:init` külön is futtatható. A parancs kizárólag helyi D1 adatbázison dolgozik, a `wrangler.local.json` alapján, nem távoli felhőadaton. Az alkalmazás helyi D1- és R2-emulációt használ. A `.wrangler/state/` könyvtárban tárolódnak a receptek és a képek: őrizd meg, ha meg szeretnéd tartani őket; biztonsági mentést leállított alkalmazás mellett készíts. A Git ezt a könyvtárat és az adatbázisfájlokat kizárja. Soha ne tölts saját adatbázist vagy mentést nyilvános repóba.
 
+## Receptek importálása weboldalról
+
+Az **Importálás** gombbal egy recept webcíme alapján beolvasható a név, a hozzávalók, az elkészítés és a kép. Ez azokon az oldalakon működik, amelyek szabványos receptadatokat (schema.org Recipe) tesznek közzé. 2026 decemberében a Nosalty, a Mindmegette, a Sobors és a Femina néhány receptjével próbáltuk ki.
+
+Mentés előtt mindig nézd át az eredményt: a kategóriát általában neked kell kiválasztanod, és van olyan oldal, ahonnan az elkészítés egyetlen lépésként érkezik. Az oldalak bármikor változhatnak, ezért az import nem garantált; a recept kézzel mindig felvehető.
+
 ## Build és ellenőrzés
 
-Linuxon: `npm run build`, `npm test`. A buildhez Bash és GNU timeout szükséges. Windowson a build az `npx vinext build`, a próbák pedig utána a `node --test tests/rendered-html.test.mjs tests/ui-components.test.mjs` paranccsal futtathatók. A `npm start` ugyanazt a helyi fejlesztői kiszolgálót indítja el a 4173-as porton. Önálló éles telepítést nem teszteltünk.
+Linuxon: `npm run build`, `npm test`. A buildhez Bash és GNU timeout szükséges. Windowson a build az `npx vinext build`, a próbák pedig utána a `node --test tests/rendered-html.test.mjs tests/ui-components.test.mjs tests/recipe-text.test.mjs` paranccsal futtathatók. A `npm start` ugyanazt a helyi fejlesztői kiszolgálót indítja el a 4173-as porton. Önálló éles telepítést nem teszteltünk.
 
 ## Biztonság és adatvédelem
 

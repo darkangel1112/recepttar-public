@@ -14,7 +14,9 @@ const quantityPattern = String.raw`(?:\d+(?:[.,]\d+)?(?:\s+\d+\/\d+|\s*[–—-]
 const qualifierPattern = "csapott|púpozott|púpos|lapos|hegyes|közepes|nagy|kis|kicsi|apró";
 
 export function parseRecipeIngredient(value: string): ParsedIngredient {
-  const name = value.replace(/\s+/g, " ").trim().replace(/^[•·*-]\s*/, "");
+  const name = value.replace(/\s+/g, " ").trim().replace(/^[•·*-]\s*/, "")
+    // Some sites write "0 ízlés szerint Só" when there is no amount.
+    .replace(/^0(?:[.,]0+)?\s+(?=\D)/, "");
   if (!name) return { amount: "", unit: "", name: "" };
 
   const measured = name.match(new RegExp(

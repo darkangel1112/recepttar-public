@@ -35,6 +35,12 @@ test("standalone ReceptTár starts empty and saves a recipe and image", {timeout
     const upload=await fetch(url+"/api/images",{method:"POST",body:form});assert.equal(upload.status,200);const image=await upload.json();const get=await fetch(url+image.url);assert.equal(get.status,200);assert.equal(get.headers.get("content-type"),"image/png");
     const put=await fetch(url+"/api/recipes/synthetic-recipe",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,name:"Teszt recept módosítva",image:image.url,favorite:true})});assert.equal(put.status,200);
     const list=await (await fetch(url+"/api/recipes")).json();assert.equal(list.recipes.length,1);assert.equal(list.recipes[0].name,"Teszt recept módosítva");assert.equal(list.recipes[0].favorite,true);assert.equal(list.recipes[0].image,image.url);
+    const shared=await fetch(url+"/api/recipes",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,id:"second-recipe",image:image.url})});assert.equal(shared.status,201);
+    const remove=id=>fetch(url+"/api/recipes/"+id,{method:"DELETE"});
+    assert.equal((await remove("synthetic-recipe")).status,200);assert.equal((await fetch(url+image.url)).status,200,"a photo used by another recipe stays");
+    assert.equal((await remove("second-recipe")).status,200);assert.equal((await fetch(url+image.url)).status,404,"an unused photo is deleted");
+    assert.equal((await remove("second-recipe")).status,404);
+    assert.deepEqual((await (await fetch(url+"/api/recipes")).json()).recipes,[]);
   } finally {
     if(child && child.exitCode===null){child.kill("SIGTERM"); await Promise.race([once(child,"exit"),delay(3000)]);if(child.exitCode===null)child.kill("SIGKILL");}
     await rm(state,{recursive:true,force:true});

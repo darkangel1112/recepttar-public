@@ -283,8 +283,9 @@ button[data-slot="button"][data-variant="outline"]:hover:not(:disabled) {
 .detail-cat { color: #00f7c2; font-size: 11px; font-weight: 750; letter-spacing: 0.13em; text-transform: uppercase; }
 .detail-title { margin-top: 5px; color: #dbfff8; font-size: 34px !important; line-height: 1.12 !important; letter-spacing: -0.04em; }
 .detail-desc { max-width: 700px; color: #89d8ca; font-size: 14px !important; line-height: 1.65 !important; }
-.detail-actions { display: flex; justify-content: flex-end; margin-top: 14px; }
+.detail-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 14px; }
 .detail-actions button { border-radius: 11px !important; }
+.delete-dialog { border: 1px solid rgba(61, 217, 255, 0.23); background: #07201c; color: #dbfff8; }
 .detail-meta { display: flex; align-items: center; gap: 28px; margin: 21px 0 28px; padding: 14px 0; border-block: 1px solid rgba(61, 217, 255, 0.14); }
 .detail-meta > span, .servings { display: flex; align-items: center; gap: 8px; color: #9bcfc5; }
 .detail-meta svg { width: 17px; color: #65cbb9; }

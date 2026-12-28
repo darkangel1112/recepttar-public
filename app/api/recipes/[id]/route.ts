@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { recipes } from "@/db/schema";
@@ -33,5 +34,26 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
   } catch (error) {
     console.error("recipes.put", error);
     return Response.json({ error: "A recept módosítása nem sikerült." }, { status: 500 });
+  }
+}
+
+export async function DELETE(_request: Request, context: { params: Promise<{ id: string }> }) {
+  try {
+    const { id } = await context.params;
+    const [removed] = await getDb().delete(recipes).where(eq(recipes.id, id)).returning({ image: recipes.image });
+    if (!removed) return Response.json({ error: "Ez a recept már nincs meg." }, { status: 404 });
+
+    // The uploaded photo goes too, unless another recipe still uses it.
+    const prefix = "/api/images/";
+    if (removed.image.startsWith(prefix)) {
+      try {
+        const shared = await getDb().select({ id: recipes.id }).from(recipes).where(eq(recipes.image, removed.image)).limit(1);
+        if (!shared.length) await env.BUCKET.delete(decodeURIComponent(removed.image.slice(prefix.length)));
+      } catch (error) { console.error("recipes.delete.image", error); }
+    }
+    return Response.json({ ok: true });
+  } catch (error) {
+    console.error("recipes.delete", error);
+    return Response.json({ error: "A recept törlése nem sikerült." }, { status: 500 });
   }
 }
