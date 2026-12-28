@@ -26,7 +26,7 @@ test("standalone ReceptTár starts empty and saves a recipe and image", {timeout
     let logs="";child.stdout.on("data",b=>logs+=b);child.stderr.on("data",b=>logs+=b);
     let home;
     for(let i=0;i<60;i++){if(child.exitCode!==null)break;try{const r=await fetch(url,{signal:AbortSignal.timeout(1500)});if(r.ok){home=await r.text();break;}}catch{}await delay(400);}
-    assert.ok(home,logs.slice(-4000));assert.match(home,/ReceptTár/);assert.doesNotMatch(home,/sample-);
+    assert.ok(home,logs.slice(-4000));assert.match(home,/ReceptTár/);assert.doesNotMatch(home,/sample-/);
     const first=await fetch(url+"/api/recipes");assert.equal(first.status,200);assert.deepEqual((await first.json()).recipes,[]);
     const payload={id:"synthetic-recipe",name:"Teszt recept",category:"Egyéb",prepTime:10,servings:2,ingredients:[{amount:"1",unit:"db",name:"teszt hozzávaló"}],steps:["Teszt lépés"]};
     const post=await fetch(url+"/api/recipes",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});assert.equal(post.status,201);
